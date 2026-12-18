@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard Indikator ASEAN dan Indonesia</title>
+  <style>
+    body { font-family: sans-serif; background: #F5F3FF; padding: 20px; margin: 0; color: #1F2937; }
+    h1   { color: #3B0764; text-align: center; margin-bottom: 4px; }
+    .sub { text-align: center; color: #6B7280; margin-top: 0; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin: 20px auto; max-width: 1100px; }
+    .card { background: white; border-radius: 12px; padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08); min-width: 0; }
+    .card h3 { margin-top: 0; }
+    .lebar { grid-column: 1 / -1; }
+    .kanvas { position: relative; height: 320px; }
+    .sumber { max-width: 1100px; margin: 0 auto; font-size: 13px; color: #6B7280; }
+    .sumber a { color: #6D28D9; }
+
+    /* Tampilan HP: chart disusun satu kolom */
+    @media (max-width: 700px) {
+      body { padding: 12px; }
+      .grid { grid-template-columns: 1fr; }
+    }
+  </style>
+  <!-- Chart.js dari CDN, tidak perlu install apa pun -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <h1>Dashboard Indikator ASEAN dan Indonesia</h1>
+  <p class="sub">Penduduk, ekonomi, dan struktur usia berdasarkan data World Bank</p>
+
+  <div class="grid">
+    <div class="card">
+      <h3>Penduduk Negara ASEAN 2024 (Bar)</h3>
+      <div class="kanvas"><canvas id="barChart"></canvas></div>
+    </div>
+    <div class="card">
+      <h3>Struktur Usia Penduduk Indonesia 2024 (Pie)</h3>
+      <div class="kanvas"><canvas id="pieChart"></canvas></div>
+    </div>
+    <div class="card lebar">
+      <h3>Tren PDB Indonesia 2000–2024 (Line)</h3>
+      <div class="kanvas"><canvas id="lineChart"></canvas></div>
+    </div>
+  </div>
+
+  <p class="sumber">
+    Sumber data: World Bank Open Data (<a href="https://data.worldbank.org/indicator/SP.POP.TOTL" target="_blank" rel="noopener">SP.POP.TOTL</a>,
+    <a href="https://data.worldbank.org/indicator/NY.GDP.MKTP.CD" target="_blank" rel="noopener">NY.GDP.MKTP.CD</a>,
+    <a href="https://data.worldbank.org/indicator/SP.POP.0014.TO.ZS" target="_blank" rel="noopener">SP.POP.0014.TO.ZS</a>,
+    <a href="https://data.worldbank.org/indicator/SP.POP.1564.TO.ZS" target="_blank" rel="noopener">SP.POP.1564.TO.ZS</a>,
+    <a href="https://data.worldbank.org/indicator/SP.POP.65UP.TO.ZS" target="_blank" rel="noopener">SP.POP.65UP.TO.ZS</a>).
+    Negara ASEAN yang dipakai adalah 10 anggota lama; Timor-Leste tidak termasuk.
+  </p>
+
+  <script>
+    // Data (World Bank, dibulatkan)
+    const negara = ['Indonesia','Filipina','Vietnam','Thailand','Myanmar','Malaysia','Kamboja','Laos','Singapura','Brunei'];
+    const penduduk = [283.5, 115.8, 101.0, 71.7, 54.5, 35.6, 17.6, 7.8, 6.0, 0.5]; // juta jiwa, 2024
+
+    const tahun = [2000,2001,2002,2003,2004,2005,2006,2007,2008,2009,2010,2011,2012,
+                   2013,2014,2015,2016,2017,2018,2019,2020,2021,2022,2023,2024];
+    const pdb = [165,160,196,235,257,286,365,432,510,540,755,893,918,
+                 913,891,861,932,1016,1042,1119,1059,1187,1319,1371,1396]; // miliar US$
+
+    const kelompokUsia = ['0–14 tahun', '15–64 tahun', '65 tahun ke atas'];
+    const persenUsia = [24.6, 68.1, 7.3]; // % dari total penduduk, 2024
+
+    // Judul chart
+    const judul = teks => ({ display: true, text: teks });
+
+    // 1. BAR CHART
+    new Chart(document.getElementById('barChart'), {
+      type: 'bar',
+      data: { labels: negara,
+              datasets: [{ label: 'Penduduk (juta jiwa)',
+                           data: penduduk,
+                           backgroundColor: '#7C3AED' }] },
+      options: { responsive: true, maintainAspectRatio: false,
+                 plugins: { title: judul('Jumlah Penduduk Negara ASEAN, 2024') } }
+    });
+
+    // 2. PIE CHART
+    new Chart(document.getElementById('pieChart'), {
+      type: 'pie',
+      data: { labels: kelompokUsia,
+              datasets: [{ data: persenUsia,
+                           backgroundColor: ['#F59E0B', '#7C3AED', '#EC4899'] }] },
+      options: { responsive: true, maintainAspectRatio: false,
+                 plugins: {
+                   title: judul('Komposisi Usia Penduduk Indonesia, 2024'),
+                   tooltip: { callbacks: { label: c => ' ' + c.label + ': ' + c.parsed + '%' } }
+                 } }
+    });
+
+    // 3. LINE CHART
+    new Chart(document.getElementById('lineChart'), {
+      type: 'line',
+      data: { labels: tahun,
+              datasets: [{ label: 'PDB (miliar US$)',
+                           data: pdb,
+                           borderColor: '#10B981',
+                           backgroundColor: 'rgba(16, 185, 129, 0.15)',
+                           tension: 0.4, fill: true }] },
+      options: { responsive: true, maintainAspectRatio: false,
+                 plugins: { title: judul('Produk Domestik Bruto Indonesia, 2000–2024') } }
+    });
+  </script>
+</body>
+</html>
